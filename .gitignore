@@ -18,3 +18,26 @@ dist/
 .vscode/
 .idea/
 
+
+# Audio dataset and trained models
+backend/config/audio_dataset/
+ml_models/
+backend/config/sample.wav
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Local database
+backend/config/db.sqlite3
+
+# Environment files
+.env
+venv/
+node_modules/
+
+# Local database and generated files
+backend/config/db.sqlite3
+backend/config/dataset_error.txt
+__pycache__/
+*.pyc

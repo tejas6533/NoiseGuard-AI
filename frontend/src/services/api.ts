@@ -5,6 +5,8 @@ const API = axios.create({
     baseURL: "http://127.0.0.1:8000/api/",
 });
 
+// IMAGE ANALYSIS
+
 export interface NoiseAnalysis {
     noise_mean: number;
     noise_std: number;
@@ -48,5 +50,34 @@ export const checkBackend = async () => {
 
 export const getAnalysisHistory = async (): Promise<HistoryRecord[]> => {
     const response = await API.get<HistoryRecord[]>("history/");
+    return response.data;
+};
+
+// AUDIO DEEPFAKE DETECTION
+
+export interface AudioAnalysisResponse {
+    message: string;
+    status: string;
+    file_name: string;
+    prediction: "real" | "fake";
+    result: string;
+    confidence: number;
+    duration: number;
+    sample_rate: number;
+    model_accuracy: number;
+    note: string;
+}
+
+export const analyzeAudio = async (
+    audio: File
+): Promise<AudioAnalysisResponse> => {
+    const formData = new FormData();
+    formData.append("audio", audio);
+
+    const response = await API.post<AudioAnalysisResponse>(
+        "audio-analyze/",
+        formData
+    );
+
     return response.data;
 };

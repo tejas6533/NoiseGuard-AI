@@ -13,16 +13,18 @@ from rest_framework import status
 
 from .models import AnalysisHistory
 from .noise_analysis import analyze_image, generate_noise_map
+from .audio_prediction import predict_audio
 
 
 @api_view(["GET"])
 def home(request):
     return Response({
-        "message": "Deepfake Noise Detection API",
+        "message": "NoiseGuard AI - Image and Audio Detection API",
         "status": "Running"
     })
 
 
+# IMAGE NOISE ANALYSIS
 @api_view(["POST"])
 @parser_classes([MultiPartParser, FormParser])
 def analyze_upload(request):
@@ -64,10 +66,8 @@ def analyze_upload(request):
     )
 
     try:
-        # Analyze image noise
         analysis = analyze_image(image_path)
 
-        # Generate noise heatmap
         heatmap_name = f"{uuid.uuid4().hex}.jpg"
 
         heatmap_relative_path = os.path.join(
@@ -90,7 +90,6 @@ def analyze_upload(request):
             heatmap_path
         )
 
-        # Save analysis history
         AnalysisHistory.objects.create(
             image_name=uploaded_file.name,
             noise_mean=analysis["noise_mean"],
@@ -106,7 +105,7 @@ def analyze_upload(request):
         )
 
         return Response({
-            "message": "Noise analysis completed",
+            "message": "Image noise analysis completed",
             "status": "success",
             "image_name": uploaded_file.name,
             "analysis": analysis,
@@ -122,6 +121,7 @@ def analyze_upload(request):
         )
 
 
+# IMAGE ANALYSIS HISTORY
 @api_view(["GET"])
 def analysis_history(request):
 
@@ -142,3 +142,75 @@ def analysis_history(request):
         })
 
     return Response(data)
+
+
+# AUDIO DEEPFAKE DETECTION
+@api_view(["POST"])
+@parser_classes([MultiPartParser, FormParser])
+def analyze_audio_upload(request):
+
+    audio_file = request.FILES.get("audio")
+
+    if not audio_file:
+        return Response(
+            {"error": "Please upload an audio file"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    allowed_extensions = [".wav", ".mp3", ".flac", ".ogg"]
+    extension = os.path.splitext(audio_file.name)[1].lower()
+
+    if extension not in allowed_extensions:
+        return Response(
+            {
+                "error": "Only WAV, MP3, FLAC and OGG files are allowed"
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if audio_file.size > 10 * 1024 * 1024:
+        return Response(
+            {"error": "Audio size must be below 10 MB"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    unique_name = f"{uuid.uuid4().hex}{extension}"
+    upload_path = f"audio_uploads/{unique_name}"
+
+    saved_path = default_storage.save(
+        upload_path,
+        ContentFile(audio_file.read())
+    )
+
+    audio_path = os.path.join(
+        settings.MEDIA_ROOT,
+        saved_path
+    )
+
+    try:
+        prediction = predict_audio(audio_path)
+
+        return Response({
+            "message": "Audio deepfake detection completed",
+            "status": "success",
+            "file_name": audio_file.name,
+            "prediction": prediction["prediction"],
+            "result": prediction["result"],
+            "confidence": prediction["confidence"],
+            "duration": prediction["duration"],
+            "sample_rate": prediction["sample_rate"],
+            "model_accuracy": prediction["model_accuracy"],
+            "note": (
+                "Experimental prediction based on the training dataset. "
+                "Results may differ for unfamiliar AI voice generators "
+                "or real-world recordings."
+            )
+        })
+
+    except Exception as error:
+        default_storage.delete(saved_path)
+
+        return Response(
+            {"error": str(error)},
+            status=status.HTTP_400_BAD_REQUEST
+        )

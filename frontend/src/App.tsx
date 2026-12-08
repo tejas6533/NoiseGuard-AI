@@ -8,10 +8,12 @@ import {
     Settings,
     Activity,
     History as HistoryIcon,
-    ChartNoAxesCombined
+    ChartNoAxesCombined,
+    AudioLines
 } from "lucide-react";
 
 import NoiseDetection from "./pages/NoiseDetection";
+import AudioDetection from "./pages/AudioDetection";
 import History from "./pages/History";
 import Analytics from "./pages/Analytics";
 
@@ -20,88 +22,52 @@ import "./App.css";
 function App() {
     const [activePage, setActivePage] = useState("Dashboard");
 
+    const navClass = (page: string) =>
+        activePage === page ? "nav-item active" : "nav-item";
+
     return (
         <div className="app-layout">
-
-            {/* Sidebar */}
             <aside className="sidebar">
 
                 <div className="brand">
                     <div className="brand-icon">
                         <Activity />
                     </div>
-
                     <div>
                         <h2>NoiseGuard AI</h2>
-                        <span>IMAGE FORENSICS</span>
+                        <span>MEDIA FORENSICS</span>
                     </div>
                 </div>
 
                 <p className="menu-label">MAIN MENU</p>
 
-                {/* Dashboard */}
-                <button
-                    className={
-                        activePage === "Dashboard"
-                            ? "nav-item active"
-                            : "nav-item"
-                    }
-                    onClick={() => setActivePage("Dashboard")}
-                >
+                <button className={navClass("Dashboard")} onClick={() => setActivePage("Dashboard")}>
                     <LayoutDashboard size={19} />
                     Dashboard
                 </button>
 
-                {/* Noise Detection */}
-                <button
-                    className={
-                        activePage === "Detection"
-                            ? "nav-item active"
-                            : "nav-item"
-                    }
-                    onClick={() => setActivePage("Detection")}
-                >
+                <button className={navClass("Detection")} onClick={() => setActivePage("Detection")}>
                     <ScanSearch size={19} />
-                    Noise Detection
+                    Image Detection
                 </button>
 
-                {/* Analysis History */}
-                <button
-                    className={
-                        activePage === "History"
-                            ? "nav-item active"
-                            : "nav-item"
-                    }
-                    onClick={() => setActivePage("History")}
-                >
+                <button className={navClass("Audio")} onClick={() => setActivePage("Audio")}>
+                    <AudioLines size={19} />
+                    Audio Detection
+                </button>
+
+                <button className={navClass("History")} onClick={() => setActivePage("History")}>
                     <HistoryIcon size={19} />
                     Analysis History
                 </button>
 
-                {/* Analytics */}
-                <button
-                    className={
-                        activePage === "Analytics"
-                            ? "nav-item active"
-                            : "nav-item"
-                    }
-                    onClick={() => setActivePage("Analytics")}
-                >
+                <button className={navClass("Analytics")} onClick={() => setActivePage("Analytics")}>
                     <ChartNoAxesCombined size={19} />
                     Analytics
                 </button>
 
-                {/* Sidebar Bottom */}
                 <div className="sidebar-bottom">
-
-                    <button
-                        className={
-                            activePage === "Settings"
-                                ? "nav-item active"
-                                : "nav-item"
-                        }
-                        onClick={() => setActivePage("Settings")}
-                    >
+                    <button className={navClass("Settings")} onClick={() => setActivePage("Settings")}>
                         <Settings size={19} />
                         Settings
                     </button>
@@ -110,38 +76,26 @@ function App() {
                         <ShieldCheck size={19} />
                         <span>Analysis Engine Ready</span>
                     </div>
-
                 </div>
             </aside>
 
-            {/* Main Content */}
             <main className="main-area">
 
                 <header className="top-header">
-                    <span>Deepfake Noise Detection System</span>
+                    <span>NoiseGuard AI Forensic Analysis System</span>
                     <div className="profile">TG</div>
                 </header>
 
-                {/* Noise Detection */}
                 {activePage === "Detection" ? (
-
                     <NoiseDetection />
-
+                ) : activePage === "Audio" ? (
+                    <AudioDetection />
                 ) : activePage === "History" ? (
-
-                    /* Analysis History */
                     <History />
-
                 ) : activePage === "Analytics" ? (
-
-                    /* Analytics Dashboard */
                     <Analytics />
-
                 ) : activePage === "Settings" ? (
-
-                    /* Settings */
                     <div className="page-content">
-
                         <div className="page-heading">
                             <div>
                                 <h1>Settings</h1>
@@ -151,70 +105,67 @@ function App() {
 
                         <div className="info-card">
                             <Settings size={25} />
-
                             <h3>NoiseGuard AI</h3>
-
-                            <p>Image Forensics Platform</p>
+                            <p>Media Forensics Platform</p>
                             <p>Backend: Django REST Framework</p>
                             <p>Frontend: React + TypeScript</p>
                             <p>Image Processing: OpenCV</p>
+                            <p>Audio Detection: Random Forest + Librosa</p>
                         </div>
-
                     </div>
-
                 ) : (
-
-                    /* Dashboard */
                     <div className="page-content">
 
                         <div className="page-heading">
                             <div>
                                 <h1>Dashboard</h1>
-                                <p>Image forensic noise analysis overview.</p>
+                                <p>Image and audio forensic analysis overview.</p>
                             </div>
                         </div>
 
                         <div className="welcome-card">
-
                             <Activity size={35} />
 
                             <h2>Welcome to NoiseGuard AI</h2>
 
                             <p>
-                                Analyze image noise patterns and visualize
-                                residual artifacts using OpenCV.
+                                Analyze image noise patterns and detect
+                                potential AI-generated audio using machine learning.
                             </p>
 
                             <button
                                 className="primary-btn"
                                 onClick={() => setActivePage("Detection")}
                             >
-                                Start Noise Analysis
+                                Start Image Analysis
                             </button>
 
+                            <button
+                                className="primary-btn"
+                                onClick={() => setActivePage("Audio")}
+                            >
+                                Start Audio Detection
+                            </button>
                         </div>
 
                         <div className="info-grid">
 
                             <div className="info-card">
                                 <ScanSearch />
-                                <h3>Noise Analysis</h3>
-                                <p>Extract image noise measurements.</p>
+                                <h3>Image Analysis</h3>
+                                <p>Inspect image noise patterns and generate noise maps.</p>
                             </div>
 
                             <div className="info-card">
-                                <Activity />
-                                <h3>Residual Analysis</h3>
-                                <p>Visualize pixel-level residual intensity.</p>
+                                <AudioLines />
+                                <h3>Audio Deepfake Detection</h3>
+                                <p>Classify uploaded audio as genuine or AI-generated.</p>
                             </div>
 
                             <div className="info-card">
                                 <ShieldCheck />
-                                <h3>Image Forensics</h3>
-                                <p>
-                                    Inspect image patterns for further
-                                    investigation.
-                                </p>
+                                <h3>Media Forensics</h3>
+                                <p>Review media signals to support further investigation.</p>
                             </div>
 
                         </div>
