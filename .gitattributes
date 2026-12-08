@@ -1,0 +1,5 @@
+frontend/**/*.ts linguist-language=TypeScript
+frontend/**/*.tsx linguist-language=TypeScript
+frontend/**/*.css linguist-language=CSS
+frontend/**/*.html linguist-language=HTML
+backend/**/*.py linguist-language=Python
